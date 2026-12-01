@@ -1,13 +1,26 @@
 {{ $page := .Page }}
 {{ $year := .Year }}
 {{ $config := .Config }}
+{{ $poster := resources.Get (printf "images/%s/poster.jpg" $year) }}
 <header class="hero">
   <p><a href="{{ site.Home.RelPermalink }}">← 年度一覧へ</a></p>
+  <div class="proceedings-heading{{ if $poster }} has-poster{{ end }}">
+  <div>
   <h1>{{ $config.title }}</h1>
   <div class="copyright">{{ $config.copyrightNotice }}</div>
   <p>{{ $config.disclosure }}</p>
-  <p>プロシーディングス目次</p>
-  <nav><a href="{{ printf "%s/authors/" $year | relURL }}">［著者索引］</a></nav>
+  <nav>
+    <a href="{{ printf "%s/authors/" $year | relURL }}">［著者索引］</a>
+    <a href="{{ printf "%s/session/" $year | relURL }}">［セッション索引］</a>
+  </nav>
+  </div>
+  {{ with $poster }}
+  {{ $thumbnail := .Resize "320x" }}
+  <a class="proceedings-poster" href="{{ .RelPermalink }}" aria-label="{{ $year }}年年会ポスターを拡大表示">
+    <img src="{{ $thumbnail.RelPermalink }}" alt="{{ $year }}年 日本加速器学会年会ポスター" width="{{ $thumbnail.Width }}" height="{{ $thumbnail.Height }}">
+  </a>
+  {{ end }}
+  </div>
 </header>
 {{ $current := "" }}
 <table class="papers">

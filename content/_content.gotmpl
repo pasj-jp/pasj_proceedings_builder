@@ -17,6 +17,13 @@
     "layout" "authors"
     "params" (dict "year" $year)
   ) }}
+  {{ $.AddPage (dict
+    "kind" "page"
+    "path" (printf "%s/session" $year)
+    "title" (printf "%s年 セッション索引" $year)
+    "layout" "session"
+    "params" (dict "year" $year)
+  ) }}
   {{ range $index, $record := $data }}
     {{ $talk := strings.TrimSpace (string ($record.talk_id | default "")) }}
     {{ if $talk }}

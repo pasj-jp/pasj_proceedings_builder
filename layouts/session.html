@@ -1,0 +1,22 @@
+{{ define "main" }}
+{{ $year := string .Params.year }}
+{{ $data := (index hugo.Data (printf "proceedings_%s" $year)).records }}
+<h1>{{ $year }}年 セッション索引</h1>
+<p><a href="{{ printf "%s/" $year | relURL }}">← {{ $year }}年の目次へ戻る</a></p>
+{{ if $data }}
+<nav class="session-index" aria-label="セッション一覧">
+  <ul>
+  {{ $current := "" }}
+  {{ range $data }}
+    {{ $label := printf "%s　（%s %s）" .session .date .room }}
+    {{ if ne $label $current }}
+    <li><a href="{{ printf "%s/" $year | relURL }}#{{ .talk_id }}">{{ $label }}</a></li>
+    {{ $current = $label }}
+    {{ end }}
+  {{ end }}
+  </ul>
+</nav>
+{{ else }}
+<p>セッション情報はまだありません。</p>
+{{ end }}
+{{ end }}

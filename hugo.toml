@@ -5,6 +5,10 @@ title = "日本加速器学会年会プロシーディングス"
 disableKinds = ["taxonomy", "term", "RSS"]
 enableRobotsTXT = true
 
+[[module.mounts]]
+source = "assets"
+target = "assets"
+
 [outputs]
 home = ["HTML", "JSON"]
 section = ["HTML", "JSON"]

@@ -11,10 +11,13 @@ class HTML(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.meta, self.links, self.canonical, self.text = {}, [], [], []
+        self.session_ids = []
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'th' and attrs.get('class') == 'session':
+            self.session_ids.append(attrs['id'])
         if tag == 'meta' and 'name' in attrs:
             self.meta.setdefault(attrs['name'], []).append(attrs.get('content', ''))
         if tag == 'a' and 'href' in attrs:
@@ -46,6 +49,21 @@ for source in Path('data').glob('proceedings_*.json'):
     config = json.loads(source.read_text())
     year = config['year']
     year_html = HTML(root / year / 'index.html')
+    session_url = f'/{year}/session/'
+    assert session_url in year_html.links, year
+    session_html = HTML(root / session_url.lstrip('/') / 'index.html')
+    expected_sessions = []
+    previous = None
+    for paper in config['records']:
+        group = tuple(paper.get(key) for key in ('session', 'date', 'room'))
+        if group != previous:
+            expected_sessions.append(str(paper['talk_id']))
+        previous = group
+    assert year_html.session_ids == expected_sessions, year
+    assert len(set(expected_sessions)) == len(expected_sessions), year
+    session_links = [link for link in session_html.links if link.startswith(f'/{year}/#')]
+    assert session_links == [f'/{year}/#{talk}' for talk in expected_sessions], year
+    assert f'/{year}/' in session_html.links, year
     for paper in config['records']:
         if not paper['talk_id'].strip():
             continue
